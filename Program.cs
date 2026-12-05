@@ -1,6 +1,7 @@
 ﻿using BookManager.Models;
+using BookManager.Services;
 
-var books = new List<Book>();
+var bookService = new BookService();
 
 while (true)
 {
@@ -24,12 +25,12 @@ while (true)
             book.Title = Console.ReadLine() ?? string.Empty;
             Console.Write("Enter the book author: ");
             book.Author = Console.ReadLine() ?? string.Empty;
-            books.Add(book);
+            bookService.Add(book);
             break;
 
         case "2":
             Console.WriteLine("List Books selected");
-            foreach (var b in books)
+            foreach (var b in bookService.GetAll())
             {
                 Console.WriteLine($"- {b.Title} by {b.Author}");
             }
