@@ -1,4 +1,8 @@
-﻿while (true)
+﻿using BookManager.Models;
+
+var books = new List<Book>();
+
+while (true)
 {
     Console.Clear();
 
@@ -15,10 +19,20 @@
     {
         case "1":
             Console.WriteLine("Add Book selected");
+            var book = new Book();
+            Console.Write("Enter the book title: ");
+            book.Title = Console.ReadLine() ?? string.Empty;
+            Console.Write("Enter the book author: ");
+            book.Author = Console.ReadLine() ?? string.Empty;
+            books.Add(book);
             break;
 
         case "2":
             Console.WriteLine("List Books selected");
+            foreach (var b in books)
+            {
+                Console.WriteLine($"- {b.Title} by {b.Author}");
+            }
             break;
 
         case "3":
