@@ -7,18 +7,18 @@
     Console.WriteLine("2 - List Books");
     Console.WriteLine("3 - Exit");
 
-    Console.Write("Choose an option: ");
+    Console.Write("\nChoose an option: ");
 
     var option = Console.ReadLine();
 
     switch (option)
     {
         case "1":
-            Console.WriteLine("Add Book");
+            Console.WriteLine("Add Book selected");
             break;
 
         case "2":
-            Console.WriteLine("List Books");
+            Console.WriteLine("List Books selected");
             break;
 
         case "3":
@@ -29,5 +29,6 @@
             break;
     }
 
+    Console.WriteLine("\nPress any key to continue...");
     Console.ReadKey();
 }
