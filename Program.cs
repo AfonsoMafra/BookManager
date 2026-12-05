@@ -20,11 +20,32 @@ while (true)
     {
         case "1":
             Console.WriteLine("Add Book selected");
-            var book = new Book();
             Console.Write("Enter the book title: ");
-            book.Title = Console.ReadLine() ?? string.Empty;
+            var title = Console.ReadLine() ?? string.Empty;
             Console.Write("Enter the book author: ");
-            book.Author = Console.ReadLine() ?? string.Empty;
+            var author = Console.ReadLine() ?? string.Empty;
+            Console.Write("Enter the book publication year: ");
+            var yearInput = Console.ReadLine();
+
+            if (!int.TryParse(yearInput, out var year))
+            {
+                Console.WriteLine("Please enter a valid publication year.");
+                break;
+            }
+
+            var book = new Book
+            {
+                Title = title,
+                Author = author,
+                PublicationYear = year
+            };
+
+            if (!book.IsValid())
+            {
+                Console.WriteLine("The title, author and publication year must be valid.");
+                break;
+            }
+
             bookService.Add(book);
             break;
 

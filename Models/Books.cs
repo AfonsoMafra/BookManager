@@ -2,7 +2,18 @@ namespace BookManager.Models;
 
 public class Book
 {
-    public string Title { get; set; } = string.Empty;
+    public Guid Id { get; init; } = Guid.NewGuid();
 
-    public string Author { get; set; } = string.Empty;
+    public required string Title { get; set; } = string.Empty;
+
+    public required string Author { get; set; } = string.Empty;
+
+    public int PublicationYear { get; set; } = 1;
+
+    public bool IsValid()
+    {
+        return !string.IsNullOrWhiteSpace(Title)
+            && !string.IsNullOrWhiteSpace(Author)
+            && PublicationYear > 0;
+    }
 }
