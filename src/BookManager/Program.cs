@@ -10,7 +10,8 @@ while (true)
     Console.WriteLine("=== Book Manager ===");
     Console.WriteLine("1 - Add Book");
     Console.WriteLine("2 - List Books");
-    Console.WriteLine("3 - Exit");
+    Console.WriteLine("3 - Remove Book");
+    Console.WriteLine("4 - Exit");
 
     Console.Write("\nChoose an option: ");
 
@@ -53,16 +54,38 @@ while (true)
             Console.WriteLine("List Books selected");
             foreach (var b in bookService.GetAll())
             {
-                Console.WriteLine($"- {b.Title} by {b.Author}");
+                Console.WriteLine($"- [{b.Id}] {b.Title} by {b.Author} ({b.PublicationYear})");
             }
             break;
 
         case "3":
-            return;
+            Console.WriteLine("Remove Book selected");
+            Console.Write("Enter the book ID to remove: ");
+            var idInput = Console.ReadLine();
 
-        default:
-            Console.WriteLine("Invalid option");
+            if (!Guid.TryParse(idInput, out var id))
+            {
+                Console.WriteLine("Please enter a valid book ID.");
+                break;
+            }
+
+            if (!bookService.Remove(id))
+            {
+                Console.WriteLine("Book not found.");
+            }
+            else
+            {
+                Console.WriteLine("Book removed successfully.");
+            }
             break;
+
+        case "4":
+            Console.WriteLine("Exiting...");
+            return;
+            default:
+
+        Console.WriteLine("Invalid option");
+        break;
     }
 
     Console.WriteLine("\nPress any key to continue...");
