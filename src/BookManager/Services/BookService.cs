@@ -31,4 +31,9 @@ public class BookService
         }
     return _books.Remove(book);
     }
+
+    public Book? FindById(Guid id)
+    {
+        return _books.FirstOrDefault(book => book.Id == id);
+    }
 }

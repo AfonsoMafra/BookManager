@@ -11,7 +11,8 @@ while (true)
     Console.WriteLine("1 - Add Book");
     Console.WriteLine("2 - List Books");
     Console.WriteLine("3 - Remove Book");
-    Console.WriteLine("4 - Exit");
+    Console.WriteLine("4 - Find Book by ID");
+    Console.WriteLine("5 - Exit");
 
     Console.Write("\nChoose an option: ");
 
@@ -80,11 +81,33 @@ while (true)
             break;
 
         case "4":
+            Console.WriteLine("Find Book by ID selected");
+            Console.Write("Enter the book ID to find: ");
+            var findIdInput = Console.ReadLine();
+
+            if (!Guid.TryParse(findIdInput, out var findId))
+            {
+                Console.WriteLine("Please enter a valid book ID.");
+                break;
+            }
+
+            var foundBook = bookService.FindById(findId);
+
+            if (foundBook == null)
+            {
+                Console.WriteLine("Book not found.");
+            }
+            else
+            {
+                Console.WriteLine($"Book found: {foundBook.Title} by {foundBook.Author} ({foundBook.PublicationYear})");
+            }
+            break;
+
+        case "5":
             Console.WriteLine("Exiting...");
             return;
-            default:
-
-        Console.WriteLine("Invalid option");
+        default:
+            Console.WriteLine("Invalid option");
         break;
     }
 

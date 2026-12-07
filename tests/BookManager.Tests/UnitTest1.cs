@@ -73,6 +73,30 @@ public class BookServiceTests
         Assert.False(book.IsValid());
     }
 
+    [Fact]
+    public void FindById_WithExistingBook_ShouldReturnBook()
+    {
+        var service = new BookService();
+        var book = CreateValidBook();
+        service.Add(book);
+
+        var foundBook = service.FindById(book.Id);
+
+        Assert.NotNull(foundBook);
+        Assert.Same(book, foundBook);
+    }
+
+    [Fact]
+    public void FindById_WithUnknownId_ShouldReturnNull()
+    {
+        var service = new BookService();
+
+        var foundBook = service.FindById(Guid.NewGuid());
+
+        Assert.Null(foundBook);
+    }
+
+
     private static Book CreateValidBook()
     {
         return new Book
