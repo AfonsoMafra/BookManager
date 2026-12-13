@@ -1,7 +1,9 @@
 ﻿using BookManager.Models;
+using BookManager.Repositories;
 using BookManager.Services;
 
-var bookService = new BookService();
+IBookRepository repository = new InMemoryBookRepository();
+var bookService = new BookService(repository);
 
 while (true)
 {
@@ -12,7 +14,8 @@ while (true)
     Console.WriteLine("2 - List Books");
     Console.WriteLine("3 - Remove Book");
     Console.WriteLine("4 - Find Book by ID");
-    Console.WriteLine("5 - Exit");
+    Console.WriteLine("5 - Change Book Status");
+    Console.WriteLine("6 - Exit");
 
     Console.Write("\nChoose an option: ");
 
@@ -24,8 +27,10 @@ while (true)
             Console.WriteLine("Add Book selected");
             Console.Write("Enter the book title: ");
             var title = Console.ReadLine() ?? string.Empty;
+
             Console.Write("Enter the book author: ");
             var author = Console.ReadLine() ?? string.Empty;
+
             Console.Write("Enter the book publication year: ");
             var yearInput = Console.ReadLine();
 
@@ -44,18 +49,22 @@ while (true)
 
             if (!book.IsValid())
             {
-                Console.WriteLine("The title, author and publication year must be valid.");
+                Console.WriteLine(
+                    "The title, author and publication year must be valid.");
                 break;
             }
 
             bookService.Add(book);
+            Console.WriteLine("Book added successfully.");
             break;
 
         case "2":
             Console.WriteLine("List Books selected");
+
             foreach (var b in bookService.GetAll())
             {
-                Console.WriteLine($"- [{b.Id}] {b.Title} by {b.Author} ({b.PublicationYear})");
+                Console.WriteLine(
+                    $"- [{b.Id}] {b.Title} by {b.Author} ({b.PublicationYear})");
             }
             break;
 
@@ -78,6 +87,7 @@ while (true)
             {
                 Console.WriteLine("Book removed successfully.");
             }
+
             break;
 
         case "4":
@@ -93,22 +103,64 @@ while (true)
 
             var foundBook = bookService.FindById(findId);
 
-            if (foundBook == null)
+            if (foundBook is null)
             {
                 Console.WriteLine("Book not found.");
             }
             else
             {
-                Console.WriteLine($"Book found: {foundBook.Title} by {foundBook.Author} ({foundBook.PublicationYear})");
+                Console.WriteLine(
+                    $"Book found: {foundBook.Title} by {foundBook.Author} " +
+                    $"({foundBook.PublicationYear})");
             }
+
             break;
 
-        case "5":
+        case "5" :
+            Console.WriteLine("Change Book Status selected");
+            Console.Write("Enter the book ID to change status: ");
+
+            var bookIdInput = Console.ReadLine();
+
+            if (!Guid.TryParse(bookIdInput, out var bookIdInputGuid))
+            {
+                Console.WriteLine("Please enter a valid book ID.");
+                break;
+            }
+
+            var foundBookById = bookService.FindById(bookIdInputGuid);
+
+            if (foundBookById is null)
+            {
+                Console.WriteLine("Book not found.");
+                break;
+            }
+
+            Console.WriteLine("Enter the  Status of the book to change: ");
+            foreach (var status in Enum.GetValues<ReadStatus>())
+            {
+                Console.WriteLine($"{(int)status} - {status}");
+            }
+            var newStatusInput = Console.ReadLine();
+
+            if (!int.TryParse(newStatusInput, out var newStatusInt) ||
+                !Enum.IsDefined(typeof(ReadStatus), newStatusInt))
+            {
+                Console.WriteLine("Please enter a valid status number.");
+                break;
+            }
+
+            var newStatus = (ReadStatus)newStatusInt;
+            bookService.ChangeStatus(foundBookById.Id, newStatus);
+            Console.WriteLine($"Book status changed to {newStatus}.");
+            break;
+        case "6":
             Console.WriteLine("Exiting...");
             return;
+
         default:
-            Console.WriteLine("Invalid option");
-        break;
+            Console.WriteLine("Invalid option.");
+            break;
     }
 
     Console.WriteLine("\nPress any key to continue...");

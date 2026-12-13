@@ -1,10 +1,16 @@
 using BookManager.Models;
+using BookManager.Repositories;
 
 namespace BookManager.Services;
 
 public class BookService
 {
-    private readonly List<Book> _books = [];
+    private readonly IBookRepository _repository;
+
+    public BookService(IBookRepository repository)
+    {
+        _repository = repository;
+    }
 
     public void Add(Book book)
     {
@@ -13,27 +19,17 @@ public class BookService
             throw new ArgumentException("The book is invalid.", nameof(book));
         }
 
-        _books.Add(book);
+        _repository.Add(book);
     }
 
-    public List<Book> GetAll()
-    {
-        return _books;
-    }
-    
-    public bool Remove(Guid id)
-    {
-        var book = _books.FirstOrDefault(b => b.Id == id);
+    public bool Remove(Guid id) =>
+        _repository.Remove(id);
 
-        if (book is null)
-        {
-            return false;
-        }
-    return _books.Remove(book);
-    }
+    public Book? FindById(Guid id) =>
+        _repository.FindById(id);
 
-    public Book? FindById(Guid id)
-    {
-        return _books.FirstOrDefault(book => book.Id == id);
-    }
+    public Book? ChangeStatus (Guid id, ReadStatus newStatus) =>
+        _repository.ChangeStatus(id, newStatus);
+    public IReadOnlyCollection<Book> GetAll() =>
+        _repository.GetAll();
 }

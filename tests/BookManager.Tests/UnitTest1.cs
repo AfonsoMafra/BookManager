@@ -1,6 +1,7 @@
 ﻿using Xunit;
 using BookManager.Models;
 using BookManager.Services;
+using BookManager.Repositories;
 
 namespace BookManager.Tests;
 
@@ -9,18 +10,20 @@ public class BookServiceTests
     [Fact]
     public void Add_WithValidBook_ShouldStoreBook()
     {
-        var service = new BookService();
+        IBookRepository repository = new InMemoryBookRepository();
+        var bookService = new BookService(repository);
         var book = CreateValidBook();
 
-        service.Add(book);
+        bookService.Add(book);
 
-        Assert.Contains(book, service.GetAll());
+        Assert.Contains(book, bookService.GetAll());
     }
 
     [Fact]
     public void Add_WithInvalidBook_ShouldThrowException()
     {
-        var service = new BookService();
+        IBookRepository repository = new InMemoryBookRepository();
+        var bookService = new BookService(repository);
         var book = new Book
         {
             Title = "",
@@ -28,28 +31,30 @@ public class BookServiceTests
             PublicationYear = 2026
         };
 
-        Assert.Throws<ArgumentException>(() => service.Add(book));
+        Assert.Throws<ArgumentException>(() => bookService.Add(book));
     }
 
     [Fact]
     public void Remove_WithExistingId_ShouldRemoveBook()
     {
-        var service = new BookService();
+        IBookRepository repository = new InMemoryBookRepository();
+        var bookService = new BookService(repository);
         var book = CreateValidBook();
-        service.Add(book);
+        bookService.Add(book);
 
-        var removed = service.Remove(book.Id);
+        var removed = bookService.Remove(book.Id);
 
         Assert.True(removed);
-        Assert.DoesNotContain(book, service.GetAll());
+        Assert.DoesNotContain(book, bookService.GetAll());
     }
 
     [Fact]
     public void Remove_WithUnknownId_ShouldReturnFalse()
     {
-        var service = new BookService();
+        IBookRepository repository = new InMemoryBookRepository();
+        var bookService = new BookService(repository);
 
-        var removed = service.Remove(Guid.NewGuid());
+        var removed = bookService.Remove(Guid.NewGuid());
 
         Assert.False(removed);
     }
@@ -76,11 +81,12 @@ public class BookServiceTests
     [Fact]
     public void FindById_WithExistingBook_ShouldReturnBook()
     {
-        var service = new BookService();
+        IBookRepository repository = new InMemoryBookRepository();
+        var bookService = new BookService(repository);
         var book = CreateValidBook();
-        service.Add(book);
+        bookService.Add(book);
 
-        var foundBook = service.FindById(book.Id);
+        var foundBook = bookService.FindById(book.Id);
 
         Assert.NotNull(foundBook);
         Assert.Same(book, foundBook);
@@ -89,11 +95,51 @@ public class BookServiceTests
     [Fact]
     public void FindById_WithUnknownId_ShouldReturnNull()
     {
-        var service = new BookService();
+        IBookRepository repository = new InMemoryBookRepository();
+        var bookService = new BookService(repository);
 
-        var foundBook = service.FindById(Guid.NewGuid());
+        var foundBook = bookService.FindById(Guid.NewGuid());
 
         Assert.Null(foundBook);
+    }
+
+    [Fact]
+    public void ReadStatus_WithDefaultStatus_ShouldBeWantToRead()
+    {
+        IBookRepository repository = new InMemoryBookRepository();
+        var bookService = new BookService(repository);
+        var book = CreateValidBook();
+
+        bookService.Add(book);
+
+        var bookFoundByID = bookService.FindById(book.Id);
+
+        Assert.NotNull(bookFoundByID);
+
+        var currentBookStatus = bookFoundByID.Status;
+        var expectedStatus = ReadStatus.WantToRead;
+
+        Assert.Equal(expectedStatus, currentBookStatus);
+    }
+
+    [Theory]
+    [InlineData(ReadStatus.WantToRead)]
+    [InlineData(ReadStatus.CurrentlyReading)]
+    [InlineData(ReadStatus.Read)]
+    [InlineData(ReadStatus.Abandoned)]
+    public void ReadStatus_ChangeStatusToNewStatus_ShouldUpdateStatus(ReadStatus newStatus)
+    {
+        IBookRepository repository = new InMemoryBookRepository();
+        var bookService = new BookService(repository);
+        var book = CreateValidBook();
+
+        bookService.Add(book);
+        var bookFoundByID = bookService.FindById(book.Id);
+        Assert.NotNull(bookFoundByID);
+
+        bookService.ChangeStatus(book.Id, newStatus);
+
+        Assert.Equal(newStatus, bookFoundByID.Status);
     }
 
 
