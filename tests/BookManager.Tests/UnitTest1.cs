@@ -20,6 +20,23 @@ public class BookServiceTests
     }
 
     [Fact]
+    public void GetAll_WithMultipleBooks_ShouldReturnAllBooks()
+    {
+        IBookRepository repository = new InMemoryBookRepository();
+        var bookService = new BookService(repository);
+        var book1 = CreateValidBook();
+        var book2 = CreateValidBook();
+        bookService.Add(book1);
+        bookService.Add(book2);
+
+        var allBooks = bookService.GetAll();
+
+        Assert.Contains(book1, allBooks);
+        Assert.Contains(book2, allBooks);
+        Assert.Equal(2, allBooks.Count);
+    }
+
+    [Fact]
     public void Add_WithInvalidBook_ShouldThrowException()
     {
         IBookRepository repository = new InMemoryBookRepository();
