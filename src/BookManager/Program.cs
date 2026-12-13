@@ -61,13 +61,46 @@ while (true)
         case "2":
             Console.WriteLine("List Books selected");
 
-            foreach (var b in bookService.GetAll())
-            {
-                Console.WriteLine(
-                    $"- [{b.Id}] {b.Title} by {b.Author} ({b.PublicationYear})");
-            }
-            break;
+            Console.WriteLine("Which books would you like to list?");
+            Console.WriteLine("1 - All books");
+            Console.WriteLine("2 - Want to Read");
+            Console.WriteLine("3 - Currently Reading");
+            Console.WriteLine("4 - Read");
+            Console.WriteLine("5 - Abandoned");
 
+            var listOption = Console.ReadLine();
+
+            IEnumerable<Book> booksToDisplay = listOption switch
+            {
+                "1" => bookService.GetAll(),
+                "2" => bookService.GetAll().Where(b => b.Status == ReadStatus.WantToRead),
+                "3" => bookService.GetAll().Where(b => b.Status == ReadStatus.CurrentlyReading),
+                "4" => bookService.GetAll().Where(b => b.Status == ReadStatus.Read),
+                "5" => bookService.GetAll().Where(b => b.Status == ReadStatus.Abandoned),
+                _ => Enumerable.Empty<Book>()
+            };
+
+            if (listOption is not ("1" or "2" or "3" or "4" or "5"))
+            {
+                Console.WriteLine("Invalid option. Please choose a number from 1 to 5.");
+                break;
+            }
+            
+            var bookList = booksToDisplay.ToList();
+            if (bookList.Count == 0)
+            {
+                Console.WriteLine($"Empty list for the selected status.");
+            }
+            else
+            {
+                foreach (var b in bookList)
+                {
+                    Console.WriteLine(
+                    $"- [{b.Id}] {b.Title} by {b.Author} ({b.PublicationYear})");
+                }
+            }
+            
+            break;
         case "3":
             Console.WriteLine("Remove Book selected");
             Console.Write("Enter the book ID to remove: ");
