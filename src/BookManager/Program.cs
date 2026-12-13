@@ -96,7 +96,7 @@ while (true)
                 foreach (var b in bookList)
                 {
                     Console.WriteLine(
-                    $"- [{b.Id}] {b.Title} by {b.Author} ({b.PublicationYear})");
+                    $"- [{b.Id}] {"[" + b.Status + "]"} {b.Title} by {b.Author} ({b.PublicationYear})");
                 }
             }
             
